@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>TRENT7000 孔探·完整手机版</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background: #0b1a2f;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+        .card {
+            max-width: 600px;
+            width: 100%;
+            background: #f4f7fc;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+        .header {
+            background: #003153;
+            color: white;
+            padding: 18px 20px;
+            border-bottom: 3px solid #ffb81c;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+        .header .sub {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .header .sub span {
+            background: #1e4a76;
+            padding: 3px 10px;
+            border-radius: 30px;
+        }
+        .content {
+            padding: 16px;
+        }
+        .selector-panel, .result-panel {
+            background: white;
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.04);
+            border: 1px solid #dde3ec;
+        }
+        .selector-panel h3, .result-panel h3 {
+            margin: 0 0 16px 0;
+            color: #1d3b5c;
+            font-size: 1.2rem;
+            border-bottom: 1px dashed #b4c6da;
+            padding-bottom: 8px;
+        }
+        .field {
+            margin-bottom: 16px;
+        }
+        .field label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1f3a57;
+            margin-bottom: 5px;
+        }
+        .field select, .field input {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: 1rem;
+            border: 1px solid #a6bbd0;
+            border-radius: 14px;
+            background: #f9fcff;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .btn {
+            background: #003153;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            text-align: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn:active {
+            background: #0a4a78;
+            transform: scale(0.98);
+        }
+        .input-row {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .input-row .field {
+            margin-bottom: 0;
+        }
+        .unit-note {
+            font-size: 0.8rem;
+            color: #4a6079;
+            margin-top: 8px;
+            text-align: center;
+        }
+        .result-badge {
+            background: #f0f4fa;
+            border-radius: 16px;
+            padding: 16px;
+            margin: 10px 0;
+            border: 1px solid #c7d8e9;
+        }
+        .action-tag {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin: 8px 0 4px;
+        }
+        .action-remove { color: #a61b2b; }
+        .action-examine { color: #bf7b0e; }
+        .action-accept { color: #1f7b4d; }
+        .flight-limit {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: #003153;
+            color: white;
+            display: inline-block;
+            padding: 5px 16px;
+            border-radius: 40px;
+            margin: 8px 0;
+        }
+        .meta-note {
+            font-size: 0.85rem;
+            color: #4a6079;
+            border-top: 1px solid #c7d8e9;
+            margin-top: 12px;
+            padding-top: 10px;
+        }
+        .disclaimer {
+            margin-top: 16px;
+            padding: 10px 12px;
+            background: #fcf8e7;
+            border-left: 4px solid #ffb81c;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            color: #664d00;
+        }
+        .footer {
+            background: #e2eaf3;
+            padding: 14px 16px;
+            font-size: 0.75rem;
+            color: #2a4b6e;
+            text-align: center;
+            border-top: 1px solid #b6cde0;
+        }
+        @media (max-width: 480px) {
+            .header h1 { font-size: 1.4rem; }
+            .field select, .field input { font-size: 0.95rem; padding: 10px 12px; }
+            .btn { font-size: 1rem; padding: 12px; }
+            .action-tag { font-size: 1.2rem; }
+            .flight-limit { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <h1>✈️ TRENT7000 孔探·完整手机版</h1>
+        <div class="sub">
+            <span>所有标准 mm</span>
+            <span>超出自动建议</span>
+        </div>
+    </div>
+    <div class="content">
+        <!-- 部件选择 -->
+        <div class="selector-panel">
+            <h3>🔧 ① 选择部件</h3>
+            <div class="field">
+                <select id="componentSelect" onchange="onComponentChange()">
+                    <option value="">-- 请选择部件 --</option>
+                    <option value="ipc">IPC (中压压气机)</option>
+                    <option value="hpc">HPC (高压压气机)</option>
+                    <option value="hpt">HPT (高压涡轮)</option>
+                    <option value="ipt">IPT (中压涡轮)</option>
+                    <option value="lpt">LPT (低压涡轮)</option>
+                    <option value="hptngv_convex">HPT NGV 凸面</option>
+                    <option value="hptngv_all">HPT NGV (全部区域)</option>
+                    <option value="combustor">燃烧室</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 动态区域/类型选择 (初始隐藏) -->
+        <div class="selector-panel" id="dynamicSelectors" style="display: none;">
+            <h3>📌 ② 定位损伤</h3>
+            <div class="field">
+                <label>检查区域</label>
+                <select id="areaSelect" onchange="onAreaChange()">
+                    <option value="">-- 请选择 --</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>损伤类型</label>
+                <select id="typeSelect" onchange="onTypeChange()">
+                    <option value="">-- 请先选择区域 --</option>
+                </select>
+            </div>
+            <div class="input-row">
+                <div class="field">
+                    <label>实测值 (mm) <span style="font-weight:normal;">(深度/长度/直径)</span></label>
+                    <input type="number" id="measureInput" step="any" placeholder="例如 2.5">
+                </div>
+                <button class="btn" onclick="judgeDamage()">⚖️ 判断</button>
+            </div>
+            <div class="unit-note">注：单位毫米，系统自动匹配标准</div>
+        </div>
+
+        <!-- 结果展示 (初始隐藏) -->
+        <div class="result-panel" id="resultPanel" style="display: none;">
+            <h3>📊 评判结果</h3>
+            <div id="resultDisplay" class="result-badge">
+                <!-- 动态填充 -->
+            </div>
+            <div class="meta-note" id="standardRef"></div>
+            <div class="disclaimer">
+                ⚠️ 此判断仅供参考，实际以现行手册为准。
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        <span>数据源: TRENT7000 孔探标准 (全部件完整版)</span>
+    </div>
+</div>
+
+<script>
+// ------------------------------------------------------------
+// 工具函数：解析尺寸字符串，返回最小值和最大值（单位统一为毫米）
+// ------------------------------------------------------------
+function parseDimension(dimStr) {
+    if (!dimStr) return { min: null, max: null };
+    let s = dimStr.toLowerCase();
+    // 提取括号内毫米值
+    let mmMatch = s.match(/\(?([0-9.]+)\s*mm\)?/);
+    let value = null;
+    if (mmMatch) {
+        value = parseFloat(mmMatch[1]);
+    } else {
+        let inMatch = s.match(/([0-9.]+)\s*in\.?/);
+        if (inMatch) {
+            value = parseFloat(inMatch[1]) * 25.4;
+        }
+    }
+    if (value === null) return { min: null, max: null };
+
+    let min = null, max = null;
+    if (s.includes('≤') || s.includes('not more than') || s.includes('less than') || s.includes('not exceed')) {
+        max = value;
+    } else if (s.includes('>') || s.includes('more than')) {
+        if (s.includes(' and less than') || s.includes(' and <')) {
+            let parts = s.split(/and|&/);
+            let upperMatch = parts[1]?.match(/([0-9.]+)/);
+            if (upperMatch) {
+                min = value;
+                max = parseFloat(upperMatch[1]) * (s.includes('mm') ? 1 : 25.4);
+            } else {
+                min = value;
+            }
+        } else {
+            min = value;
+        }
+    } else if (s.includes('–') || s.includes('-') || s.includes(' to ')) {
+        let nums = s.match(/([0-9.]+)\s*(?:–|-|to)\s*([0-9.]+)/);
+        if (nums) {
+            min = parseFloat(nums[1]) * (s.includes('mm') ? 1 : 25.4);
+            max = parseFloat(nums[2]) * (s.includes('mm') ? 1 : 25.4);
+        }
+    } else {
+        max = value; // 默认视为上限
+    }
+    return { min, max };
+}
+
+// ------------------------------------------------------------
+// 完整数据定义 (包含所有部件，基于Excel完整整理)
+// ------------------------------------------------------------
+const rawData = {
+    // ========== IPC (中压压气机) ==========
+    ipc: [
+        { area: "Blade platform", zone: "-", type: "Nicks", dim: "Not more than 0.039 in. (0.99 mm) depth", action: "Accept", limit: "N/A", note: "Refer to NOTE 1" },
+        { area: "Blade platform", zone: "-", type: "Nicks", dim: "More than 0.039 in. (0.99 mm) depth", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Blade platform", zone: "-", type: "Dents", dim: "Not more than 0.039 in. (0.99 mm)", action: "Accept", limit: "N/A", note: "Refer to NOTE 1" },
+        { area: "Blade platform", zone: "-", type: "Dents", dim: "More than 0.039 in. (0.99 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Blade root radius", zone: "Zone A", type: "No damage permitted", dim: "No damage permitted", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Convex and concave surface, LE and TE", zone: "Zone A", type: "No damage permitted", dim: "No damage permitted", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Convex and concave surfaces", zone: "Zones B, C and D", type: "Nicks, scratches", dim: "Not more than 0.020 in. (0.51 mm) depth and not more than 0.197 in. (5.00 mm) length", action: "Accept", limit: "N/A" },
+        { area: "Convex and concave surfaces", zone: "Zones B, C and D", type: "Nicks, scratches", dim: "Not more than 0.020 in. (0.51 mm) depth and more than 0.197 in. (5.00 mm) length", action: "Replace engine (5 flight cycles or 25 flight hours)", limit: "5 FC / 25 FH" },
+        { area: "Convex and concave surfaces", zone: "Zones B, C and D", type: "Nicks, scratches", dim: "More than 0.020 in. (0.51 mm) depth", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Convex and concave surfaces", zone: "Zones B, C and D", type: "Dents", dim: "Not more than 0.039 in. (0.99 mm) depth", action: "Accept", limit: "N/A", note: "Refer to NOTE 1" },
+        { area: "Convex and concave surfaces", zone: "Zones B, C and D", type: "Dents", dim: "More than 0.039 in. (0.99 mm) depth", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Nicks", dim: "Not more than 0.015 in. (0.38 mm) in depth, on not more than 20% of blades", action: "Accept", limit: "N/A" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Nicks", dim: "Not more than 0.015 in. (0.38 mm) in depth, on not more than 30% of blades", action: "Examine again", limit: "Refer NOTE 1", note: "Refer to NOTE 1" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Nicks", dim: "More than 0.015 in. (0.38 mm) in depth or on more than 30% of blades", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Cracks or tears", dim: "Not more than 0.015 in. (0.38 mm) in length, on not more than 20% of blades in stage 1 thru 8", action: "Accept", limit: "N/A" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Cracks or tears", dim: "More than 0.015 in. (0.38 mm) and not more than five percent of chord in length, on not more than 20% of the blades in stage 3 thru 8 only", action: "Examine again", limit: "Refer NOTE 1", note: "Refer to NOTE 1" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Cracks or tears", dim: "More than 0.015 in. (0.38 mm) or on more than 20% of the blades in stage 1 and 2 only", action: "Replace engine", limit: "0 FC / 0 FH", note: "Refer to NOTE 1" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Cracks or tears", dim: "More than five percent and not more than ten percent of chord in length, on not more than 20% of the blades in stage 3 thru 8 only", action: "Replace engine", limit: "5 FC / 25 FH", note: "Refer to NOTE 1 and NOTE 2" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Cracks or tears", dim: "More than ten percent of chord in length or on more than 20% of the blades in stage 3 thru 8 only", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Dents", dim: "Not more than 0.015 in. (0.38 mm) in length", action: "Accept", limit: "N/A" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Dents", dim: "More than 0.015 in. (0.38 mm) and not more than 0.083 in. (2.11 mm) in length, on not more than 20% of blades", action: "Examine again", limit: "Refer NOTE 1", note: "Refer to NOTE 1" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Dents", dim: "More than 0.083 in. (2.11 mm) and not more than 0.165 in. (4.19 mm) in length, on not more than 20% of blades", action: "Replace engine", limit: "5 FC / 25 FH", note: "Refer to NOTE 1" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Dents", dim: "More than 0.165 in. (4.19 mm) in length or on more than 20% of blades", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Missing material", dim: "Not more than five percent of chord on not more than 20% of the blades in stage 1 thru 8", action: "Accept", limit: "N/A", note: "Refer to NOTE 1" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Missing material", dim: "More than five percent of chord and not more than 10 percent of chord, on not more than 30% of the blades in stage 3 thru 8 only", action: "Examine again", limit: "Refer NOTE 1", note: "Refer to NOTE 1" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Missing material", dim: "More than five percent or on more than 20% of the blades in stage 1 and 2 only", action: "Replace engine", limit: "0 FC / 0 FH", note: "Refer to NOTE 1" },
+        { area: "LE and TE", zone: "Zones B and C", type: "Missing material", dim: "More than ten percent of chord or on more than 30% of the blades in stage 3 thru 8 only", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "LE and TE", zone: "Zone D", type: "Nicks", dim: "Not more than 0.015 in. (0.38 mm) in depth, on not more than 20% of blades", action: "Accept", limit: "N/A" },
+        { area: "LE and TE", zone: "Zone D", type: "Nicks", dim: "Not more than 0.015 in. (0.38 mm) in depth, on not more than 30% of blades", action: "Examine again", limit: "Refer NOTE 1", note: "Refer to NOTE 1" },
+        { area: "LE and TE", zone: "Zone D", type: "Nicks", dim: "More than 0.015 in. (0.38 mm) in depth or on more than 30% of blades", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "LE and TE", zone: "Zone D", type: "Cracks or tears", dim: "Not more than 0.015 in. (0.38 mm) in length", action: "Accept", limit: "N/A" },
+        { area: "LE and TE", zone: "Zone D", type: "Cracks or tears", dim: "More than 0.015 in. (0.38 mm) and not more than ten percent of chord in length, on not more than 20% of the blades in stage 3 thru 8 only", action: "Examine again", limit: "Refer NOTE 1", note: "Refer to NOTE 1" },
+        { area: "LE and TE", zone: "Zone D", type: "Cracks or tears", dim: "More than 0.015 in. (0.38 mm) or more than 20% of the blades in stage 1 thru 2 only", action: "Replace engine", limit: "0 FC / 0 FH", note: "Refer to NOTE 1" },
+        { area: "LE and TE", zone: "Zone D", type: "Cracks or tears", dim: "More than ten percent and not more than 15 percent of chord in length, on not more than 20% of the blades in stage 3 thru 8 only", action: "Replace engine", limit: "5 FC / 25 FH", note: "Refer to NOTE 1" },
+        { area: "LE and TE", zone: "Zone D", type: "Cracks or tears", dim: "More than 15 percent of chord in length or on more than 20% of the blades in stage 3 thru 8 only", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "LE and TE", zone: "Zone D", type: "Dents", dim: "Not more than 0.015 in. (0.38 mm) in length", action: "Accept", limit: "N/A" },
+        { area: "LE and TE", zone: "Zone D", type: "Dents", dim: "More than 0.015 in. (0.38 mm) and not more than 0.165 in. (4.19 mm) in length, on not more than 20% of blades", action: "Examine again", limit: "Refer NOTE 1", note: "Refer to NOTE 1" },
+        { area: "LE and TE", zone: "Zone D", type: "Dents", dim: "More than 0.165 in. (4.19 mm) and not more than 0.252 in. (6.40 mm) in length, on not more than 20% of blades", action: "Replace engine", limit: "5 FC / 25 FH", note: "Refer to NOTE 1" },
+        { area: "LE and TE", zone: "Zone D", type: "Dents", dim: "More than 0.252 in. (6.40 mm) in length or on more than 20% of blades", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "General", zone: "Zone D", type: "Bends or curls", dim: "From LE/TE not more than 20% chord & from tip not more than 15% blade height (Zones D&C), on not more than 20% of blades", action: "Accept", limit: "N/A", note: "Refer to NOTE 1" },
+        { area: "General", zone: "Zone D", type: "Bends or curls", dim: "From LE/TE not more than 25% chord & from tip not more than 15% blade height (Zones D&C), on not more than 30% of blades", action: "Examine again", limit: "Refer NOTE 1", note: "Refer to NOTE 1" },
+        { area: "General", zone: "Zone D", type: "Bends or curls", dim: "From LE/TE more than 25% chord & from tip more than 15% blade height (Zones D&C) or on more than 30% of blades", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "General", zone: "Zone D", type: "Rounded through erosion or burning", dim: "Not permitted", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "General", zone: "Zone D", type: "Change of color (tip rub)", dim: "Permitted", action: "Accept", limit: "N/A" },
+        { area: "General", zone: "Zone D", type: "Burrs", dim: "Not more than 25% chord on tip area", action: "Accept", limit: "N/A" },
+        { area: "General", zone: "Zone D", type: "Burrs", dim: "More than 25% chord on tip area", action: "Examine again", limit: "Refer NOTE 4,5" },
+        { area: "General", zone: "Zone D", type: "Broken LE or TE", dim: "From LE/TE not more than 20% chord & from tip not more than 15% blade height (Zones D&C), on not more than 2% of blades", action: "Examine again", limit: "Refer NOTES 1,6", note: "Refer to NOTES 1 and 6" },
+        { area: "General", zone: "Zone D", type: "Broken LE or TE", dim: "From LE/TE more than 25% chord & from tip more than 15% blade height (Zones D&C) or on more than 30% of blades", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "General", zone: "Zone D", type: "Radial cracks", dim: "Not permitted", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil and platform", zone: "-", type: "Material bonded to blade", dim: "Permitted", action: "Accept", limit: "N/A" },
+        { area: "IP compressor VIGVs", zone: "Fillet radius and 0.394 in. from platform at both ends", type: "No damage permitted", dim: "No damage permitted", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "IP compressor stage 1-2 VSVs", zone: "Fillet radius 0.197 in. from platform at both ends", type: "No damage permitted", dim: "No damage permitted", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "IP compressor VIGVs, stage 1-2 VSVs, stage 3-8 stator vanes", zone: "Remaining vane surfaces", type: "Nicks, cracks or tears", dim: "Not more than 0.039 in. (0.99 mm) in length", action: "Accept", limit: "N/A" },
+        { area: "IP compressor VIGVs, stage 1-2 VSVs, stage 3-8 stator vanes", zone: "Remaining vane surfaces", type: "Nicks, cracks or tears", dim: "More than 0.039 in. (0.99 mm) in length", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "IP compressor VIGVs, stage 1-2 VSVs, stage 3-8 stator vanes", zone: "Remaining vane surfaces", type: "Dents", dim: "Not more than 0.039 in. (0.99 mm)", action: "Accept", limit: "N/A" },
+        { area: "IP compressor VIGVs, stage 1-2 VSVs, stage 3-8 stator vanes", zone: "Remaining vane surfaces", type: "Dents", dim: "More than 0.039 in. (0.99 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "IP compressor rotor path lining", zone: "-", type: "Change in color", dim: "Permitted", action: "Accept", limit: "N/A" },
+        { area: "IP compressor rotor path lining", zone: "-", type: "Rub/Circumferential wear", dim: "Circumferential wear in plane of blades (blade tip rub)", action: "Accept", limit: "N/A" },
+        { area: "IP compressor rotor path lining", zone: "-", type: "Dents", dim: "Not more than 0.077 in² (50 mm²) in area", action: "Accept", limit: "N/A" },
+        { area: "IP compressor rotor path lining", zone: "-", type: "White particles", dim: "Small area without corrosion or peeled lining", action: "Accept", limit: "N/A" },
+        { area: "IP compressor rotor path lining", zone: "-", type: "White particles", dim: "Large area", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "IP compressor rotor path lining", zone: "-", type: "Corrosion", dim: "No permitted limit", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "IP compressor rotor path lining", zone: "-", type: "Peeled lining", dim: "No permitted limit", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "IP compressor rotor path lining", zone: "-", type: "Missing liner/chipped", dim: "Liner loss with peeled/white particles", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "IP compressor rotor path lining", zone: "-", type: "Missing liner/chipped", dim: "Liner loss in 0.196 in. (5 mm) of layer edges, circumferential length less than 5 blades", action: "Accept", limit: "N/A" },
+        { area: "IP compressor rotor path lining", zone: "-", type: "Missing liner/chipped", dim: "Not more than 25% axial width and 1.968 in. (50 mm) cumulative circumferential length, not more than 3 areas", action: "Examine again", limit: "500 flight cycles" },
+        { area: "IP compressor rotor path lining", zone: "-", type: "Missing liner/chipped", dim: "Discoloration with liner loss in 0.196 in. (5 mm) of edges (<5 blades) OR loss ≤25% axial width & ≤1.968 in. (50 mm) length & ≤3 areas", action: "Examine again", limit: "100 flight cycles" },
+        { area: "IP compressor rotor path lining", zone: "-", type: "Missing liner/chipped", dim: "More than above conditions", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "IP compressor rotor path lining", zone: "divide line", type: "Missing liner/chipped", dim: "Stages 1-4: Loss not more than 0.787 in. (20 mm) circumferential length per divide line", action: "Accept", limit: "N/A" },
+        { area: "IP compressor rotor path lining", zone: "divide line", type: "Missing liner/chipped", dim: "Stages 5-8: Loss not more than 1.377 in. (35 mm) circumferential length per divide line", action: "Accept", limit: "N/A" },
+        { area: "IP compressor rotor path lining", zone: "divide line", type: "Missing liner/chipped", dim: "Stages 1-4: Loss more than 0.787 in. (20 mm) circumferential length per divide line", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "IP compressor rotor path lining", zone: "divide line", type: "Missing liner/chipped", dim: "Stages 5-8: Loss more than 1.377 in. (35 mm) circumferential length per divide line", action: "Replace engine", limit: "0 FC / 0 FH" }
+    ],
+
+    // ========== HPC (高压压气机) ==========
+    hpc: [
+        { area: "Blisk platform (Stages 1-3)", zone: "-", type: "Nicks, dents", dim: "Not more than 0.010 in. (0.25 mm) depth", action: "Accept", limit: "N/A" },
+        { area: "Blisk platform (Stages 1-3)", zone: "-", type: "Nicks, dents", dim: "Between 0.010 in. (0.25 mm) and 0.039 in. (0.99 mm) depth", action: "Accept", limit: "N/A", note: "Refer to NOTES 1 and 6" },
+        { area: "Blisk platform (Stages 1-3)", zone: "-", type: "Nicks, dents", dim: "More than 0.039 in. (0.99 mm) depth", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Blisk platform (Stages 4-5)", zone: "-", type: "Nicks, dents", dim: "Not more than 0.010 in. (0.25 mm) depth", action: "Accept", limit: "N/A" },
+        { area: "Blisk platform (Stages 4-5)", zone: "-", type: "Nicks, dents", dim: "Between 0.010 in. (0.25 mm) and 0.039 in. (0.99 mm) depth", action: "Accept", limit: "N/A", note: "Refer to NOTES 1 and 6" },
+        { area: "Blisk platform (Stages 4-5)", zone: "-", type: "Nicks, dents", dim: "More than 0.039 in. (0.99 mm) depth", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Blade root radius", zone: "-", type: "No damage permitted", dim: "No damage permitted", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Convex and concave surface, leading and trailing edges", zone: "Zone A", type: "No damage permitted", dim: "No damage permitted", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Convex and concave surfaces", zone: "Zones B and C", type: "Nicks, scratches", dim: "Not more than 0.015 in. (0.38 mm) depth and not more than 0.197 in. (5.00 mm) length", action: "Accept", limit: "N/A" },
+        { area: "Convex and concave surfaces", zone: "Zones B and C", type: "Nicks, scratches", dim: "Not more than 0.015 in. (0.38 mm) depth and more than 0.197 in. (5.00 mm) length", action: "Replace engine", limit: "5 FC / 25 FH", note: "Refer to NOTE 1" },
+        { area: "Convex and concave surfaces", zone: "Zones B and C", type: "Nicks, scratches", dim: "More than 0.015 in. (0.38 mm) depth", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Convex and concave surfaces", zone: "Zones B and C", type: "Dents", dim: "Not more than 0.020 in. (0.51 mm)", action: "Accept", limit: "N/A" },
+        { area: "Convex and concave surfaces", zone: "Zones B and C", type: "Dents", dim: "More than 0.020 in. (0.51 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Nicks", dim: "Not more than 0.015 in. (0.38 mm) depth on not more than 20% of blades", action: "Accept", limit: "N/A", note: "Refer to NOTE 3" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Nicks", dim: "Not more than 0.015 in. (0.38 mm) depth on not more than 30% of blades", action: "Examine again", limit: "Refer NOTE 4", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Nicks", dim: "More than 0.015 in. (0.38 mm) depth or on more than 30% of blades", action: "Replace engine", limit: "0 FC / 0 FH", note: "Refer to NOTE 3" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Cracks or tears (Stage 1)", dim: "Not more than 0.015 in. (0.38 mm) on not more than 20% of blades", action: "Accept", limit: "N/A", note: "Refer to NOTE 3" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Cracks or tears (Stage 1)", dim: "More than 0.015 in. (0.38 mm) or on more than 20% of blades", action: "Replace engine", limit: "0 FC / 0 FH", note: "Refer to NOTE 3" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Cracks or tears (Stages 2-5)", dim: "Not more than 0.015 in. (0.38 mm) on not more than 20% of blades", action: "Accept", limit: "N/A", note: "Refer to NOTE 3" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Cracks or tears (Stages 2-5)", dim: "More than 0.015 in. (0.38 mm) and not more than 5% chord length, on not more than 20% of blades", action: "Examine again", limit: "Refer NOTE 4", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Cracks or tears (Stages 2-5)", dim: "More than 5% and not more than 10% chord length, on not more than 20% of blades", action: "Replace engine", limit: "5 FC / 25 FH", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Cracks or tears (Stages 2-5)", dim: "More than 10% chord length or on more than 20% of blades", action: "Replace engine", limit: "0 FC / 0 FH", note: "Refer to NOTE 3" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Dents", dim: "Not more than 0.015 in. (0.38 mm) length", action: "Accept", limit: "N/A" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Dents", dim: "More than 0.015 in. (0.38 mm) and not more than 0.063 in. (1.60 mm) length, on not more than 20% of blades", action: "Examine again", limit: "Refer NOTE 4", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Dents", dim: "More than 0.063 in. (1.60 mm) and not more than 0.126 in. (3.20 mm) length, on not more than 20% of blades", action: "Replace engine", limit: "5 FC / 25 FH", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Dents", dim: "More than 0.126 in. (3.20 mm) length or on more than 20% of blades", action: "Replace engine", limit: "0 FC / 0 FH", note: "Refer to NOTE 3" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Missing material", dim: "Not more than 5% chord on not more than 20% of blades", action: "Accept", limit: "N/A", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Missing material", dim: "More than 5% and not more than 10% chord, on not more than 30% of blades", action: "Examine again", limit: "Refer NOTE 4", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone B", type: "Missing material", dim: "More than 10% chord or on more than 30% of blades", action: "Replace engine", limit: "0 FC / 0 FH", note: "Refer to NOTE 3" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Nicks", dim: "Not more than 0.015 in. (0.38 mm) depth, on not more than 20% of blades", action: "Accept", limit: "N/A", note: "Refer to NOTE 3" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Nicks", dim: "Not more than 0.015 in. (0.38 mm) depth, on not more than 30% of blades", action: "Examine again", limit: "Refer NOTE 4", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Nicks", dim: "More than 0.015 in. (0.38 mm) depth or on more than 30% of blades", action: "Replace engine", limit: "0 FC / 0 FH", note: "Refer to NOTE 3" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Cracks or tears", dim: "Not more than 0.015 in. (0.38 mm) length", action: "Accept", limit: "N/A" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Cracks or tears", dim: "More than 0.015 in. (0.38 mm) and not more than 10% chord, on not more than 20% of blades", action: "Examine again", limit: "Refer NOTE 4", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Cracks or tears", dim: "More than 10% and not more than 15% chord, on not more than 20% of blades", action: "Replace engine", limit: "10 FC / 50 FH", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Cracks or tears", dim: "More than 15% chord or on more than 20% of blades", action: "Replace engine", limit: "0 FC / 0 FH", note: "Refer to NOTE 3" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Dents", dim: "Not more than 0.016 in. (0.41 mm)", action: "Accept", limit: "N/A" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Dents", dim: "Between 0.016 in. (0.41 mm) and 0.126 in. (3.20 mm), on not more than 20% of blades", action: "Examine again", limit: "Refer NOTE 1", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Dents", dim: "Between 0.126 in. (3.20 mm) and 0.189 in. (4.80 mm), on not more than 20% of blades", action: "Replace engine", limit: "10 FC / 50 FH", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Dents", dim: "More than 0.189 in. (4.80 mm) length or on more than 20% of blades", action: "Replace engine", limit: "0 FC / 0 FH", note: "Refer to NOTE 3" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Bends or curls at tip", dim: "From LE/TE not more than 20% chord and from tip not more than 15% blade height (Zones B&C) on not more than 20% of blades", action: "Accept", limit: "N/A", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Bends or curls at tip", dim: "From LE/TE not more than 25% chord and from tip not more than 15% blade height (Zones B&C) on not more than 30% of blades", action: "Examine again", limit: "Refer NOTE 4", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Bends or curls at tip", dim: "From LE/TE more than 25% chord or from tip more than 15% blade height or on more than 30% of blades", action: "Replace engine", limit: "0 FC / 0 FH", note: "Refer to NOTE 3" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Changes in rotor blade tip color", dim: "Permitted", action: "Accept", limit: "N/A" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Radial cracks", dim: "A radial crack that extends from the tip into Zone C", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Broken leading or trailing edge", dim: "From LE/TE not more than 20% chord and from tip not more than 15% blade height, on not more than 20% of blades", action: "Accept", limit: "N/A", note: "Refer to NOTE 3" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Broken leading or trailing edge", dim: "From LE/TE not more than 25% chord and from tip not more than 15% blade height, on not more than 30% of blades", action: "Examine again", limit: "Refer NOTE 4", note: "Refer to NOTE 1" },
+        { area: "Leading and trailing edges", zone: "Zone C", type: "Broken leading or trailing edge", dim: "From LE/TE more than 25% chord or from tip more than 15% blade height or on more than 30% of blades", action: "Replace engine", limit: "0 FC / 0 FH", note: "Refer to NOTE 3" },
+        { area: "Airfoil and platform", zone: "-", type: "Material bonded to blade", dim: "Permitted", action: "Accept", limit: "N/A" },
+        { area: "HP compressor Stage 1 blade tip", zone: "Zone C", type: "Rounded through erosion or burning", dim: "Not permitted", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "HP compressor stator-vanes", zone: "Fillet radius and less than 0.157 in. (3.99 mm) from platform at two ends", type: "No damage permitted", dim: "No damage permitted", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "HP compressor stator-vanes (remaining)", zone: "-", type: "Nicks, cracks or tears", dim: "Not more than 0.039 in. (0.99 mm) length", action: "Accept", limit: "N/A" },
+        { area: "HP compressor stator-vanes (remaining)", zone: "-", type: "Nicks, cracks or tears", dim: "More than 0.039 in. (0.99 mm) length", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "HP compressor stator-vanes (remaining)", zone: "-", type: "Dents", dim: "Not more than 0.039 in. (0.99 mm)", action: "Accept", limit: "N/A" },
+        { area: "HP compressor stator-vanes (remaining)", zone: "-", type: "Dents", dim: "More than 0.039 in. (0.99 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "HP compressor stator-vanes (all surfaces)", zone: "-", type: "Brown stains and/or corrosion", dim: "No related missing material from airfoil or platform edges", action: "Accept", limit: "N/A", note: "Refer to NOTE 5" },
+        { area: "HP compressor stator-vanes (all surfaces)", zone: "-", type: "Brown stains and/or corrosion", dim: "Related missing material from airfoil or platform edges", action: "Replace engine", limit: "0 FC / 0 FH" }
+    ],
+
+    // ========== HPT (高压涡轮) ==========
+    hpt: [
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Missing thermal barrier coating", dim: "Total area ≤0.124 in² (80.00 mm²)", action: "Accept", limit: "N/A" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Missing thermal barrier coating", dim: "0.124 in² < area ≤ 0.190 in² (122.58 mm²)", action: "Examine again", limit: "500 FC / 3000 FH", note: "Refer to NOTE 3" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Missing thermal barrier coating", dim: "0.190 in² < area ≤ 0.310 in² (200.00 mm²)", action: "Examine again", limit: "250 FC / 1500 FH", note: "Refer to NOTE 3" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Missing thermal barrier coating", dim: "0.310 in² < area ≤ 0.470 in² (303.23 mm²)", action: "Examine again", limit: "100 FC / 600 FH", note: "Refer to NOTE 3" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Missing thermal barrier coating", dim: "Area > 0.470 in² (303.23 mm²)", action: "Replace engine", limit: "20 FC / 120 FH" },
+        { area: "Inner platform (Area E2)", zone: "-", type: "Missing thermal barrier coating", dim: "Total area ≤ 0.232 in² (150 mm²)", action: "Accept", limit: "N/A" },
+        { area: "Inner platform (Area E2)", zone: "-", type: "Missing thermal barrier coating", dim: "Total area > 0.232 in² (150 mm²)", action: "Examine again", limit: "100 FC / 600 FH", note: "Refer to NOTE 3" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Radial cracks", dim: "Length ≤ 0.250 in. (6.35 mm)", action: "Accept", limit: "N/A" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Radial cracks", dim: "0.250 in. < length ≤ 0.500 in. (12.70 mm)", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 3" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Radial cracks", dim: "Length > 0.500 in. (12.70 mm)", action: "Replace engine", limit: "10 FC / 60 FH" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Corrosion, burns, erosion", dim: "Total area ≤ 0.023 in² (14.84 mm²)", action: "Accept", limit: "N/A" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Corrosion, burns, erosion", dim: "Total area ≤ 0.062 in² (40.00 mm²)", action: "Examine again", limit: "500 FC / 3000 FH", note: "Refer to NOTE 3" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Corrosion, burns, erosion", dim: "0.062 in² < area ≤ 0.124 in² (80.00 mm²)", action: "Examine again", limit: "250 FC / 1500 FH", note: "Refer to NOTE 3" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Corrosion, burns, erosion", dim: "0.124 in² < area ≤ 0.186 in² (120.00 mm²)", action: "Examine again", limit: "100 FC / 600 FH", note: "Refer to NOTE 3" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Corrosion, burns, erosion", dim: "0.186 in² < area ≤ 0.233 in² (150.32 mm²)", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 3" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Corrosion, burns, erosion", dim: "Area > 0.233 in² (150.32 mm²)", action: "Replace engine", limit: "10 FC / 60 FH" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Holes", dim: "Causing holes on blade(s)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Dents", dim: "Smooth, ≤ 0.100 in. (2.54 mm) dia, no related damage", action: "Accept", limit: "N/A" },
+        { area: "Airfoil (Area A, B, B1, C)", zone: "-", type: "Dents", dim: "Smooth, > 0.100 in. (2.54 mm) dia, no related damage", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 3" },
+        { area: "Airfoil LE lower half", zone: "Area A", type: "Axial cracks", dim: "Length ≤ 0.120 in. (3.05 mm)", action: "Replace engine", limit: "6 FC / 36 FH" },
+        { area: "Airfoil LE lower half", zone: "Area A", type: "Axial cracks", dim: "Length > 0.120 in. (3.05 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil LE upper half", zone: "Area A", type: "Axial cracks", dim: "Length ≤ 0.160 in. (4.06 mm)", action: "Replace engine", limit: "10 FC / 60 FH" },
+        { area: "Airfoil LE upper half", zone: "Area A", type: "Axial cracks", dim: "Length > 0.160 in. (4.06 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil TE (Area B1)", zone: "Area B1", type: "Axial cracks", dim: "Length ≤ 0.120 in. (3.05 mm)", action: "Accept", limit: "N/A" },
+        { area: "Airfoil TE (Area B1)", zone: "Area B1", type: "Axial cracks", dim: "0.120 in. < length ≤ 0.200 in. (5.08 mm)", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 3" },
+        { area: "Airfoil TE (Area B1)", zone: "Area B1", type: "Axial cracks", dim: "Length > 0.200 in. (5.08 mm)", action: "Replace engine", limit: "10 FC / 60 FH" },
+        { area: "Airfoil TE (Area B)", zone: "Area B", type: "Axial cracks", dim: "Length ≤ 0.120 in. (3.05 mm)", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 3" },
+        { area: "Airfoil TE (Area B)", zone: "Area B", type: "Axial cracks", dim: "0.120 in. < length ≤ 0.200 in. (5.08 mm)", action: "Examine again", limit: "10 FC / 60 FH", note: "Refer to NOTE 3" },
+        { area: "Airfoil TE (Area B)", zone: "Area B", type: "Axial cracks", dim: "Length > 0.200 in. (5.08 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil TE", zone: "-", type: "Missing material from TE", dim: "Radial length ≤ 0.160 in. (4.06 mm) and axial length ≤ 0.120 in. (3.05 mm), no cracks", action: "Accept", limit: "N/A" },
+        { area: "Airfoil TE", zone: "-", type: "Missing material from TE", dim: "Radial length > 0.160 in. (4.06 mm) or axial length > 0.120 in. (3.05 mm), no cracks", action: "Replace engine", limit: "10 FC / 60 FH" },
+        { area: "Airfoil surfaces (Area C)", zone: "Area C", type: "Axial cracks", dim: "Length ≤ 0.120 in. (3.05 mm)", action: "Replace engine", limit: "6 FC / 36 FH" },
+        { area: "Airfoil surfaces (Area C)", zone: "Area C", type: "Axial cracks", dim: "Length > 0.120 in. (3.05 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Outer shroud (Area D)", zone: "Area D", type: "Cracks", dim: "Do not touch airfoil fillet radius", action: "Accept", limit: "N/A" },
+        { area: "Outer shroud (Area D)", zone: "Area D", type: "Cracks", dim: "Do not extend radially > half fillet radius", action: "Examine again", limit: "500 FC / 3000 FH", note: "Refer to NOTE 3" },
+        { area: "Outer shroud (Area D)", zone: "Area D", type: "Cracks", dim: "Extend radially > half fillet radius", action: "Examine again", limit: "250 FC / 1500 FH", note: "Refer to NOTE 3" },
+        { area: "Outer shroud (Area D)", zone: "Area D", type: "Cracks extending into airfoil", dim: "Radial length into airfoil ≤ 0.120 in. (3.05 mm)", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 3" },
+        { area: "Outer shroud (Area D)", zone: "Area D", type: "Cracks extending into airfoil", dim: "Radial length into airfoil > 0.120 in. (3.05 mm)", action: "Replace engine", limit: "10 FC / 60 FH" },
+        { area: "Outer shroud (Area D)", zone: "Area D", type: "Cracks into fillet then axial", dim: "Axial length ≤ 0.120 in. (3.05 mm)", action: "Replace engine", limit: "10 FC / 60 FH" },
+        { area: "Outer shroud (Area D)", zone: "Area D", type: "Cracks into fillet then axial", dim: "Axial length > 0.120 in. (3.05 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Outer shroud (Area D)", zone: "Area D", type: "Two cracks possibly connect", dim: "Min distance > 0.197 in. (5.00 mm)", action: "Examine again", limit: "100 FC / 600 FH", note: "Refer to NOTE 3" },
+        { area: "Outer shroud (Area D)", zone: "Area D", type: "Two cracks possibly connect", dim: "Min distance ≤ 0.197 in. (5.00 mm)", action: "Replace engine", limit: "10 FC / 60 FH" },
+        { area: "Outer shroud abutment faces at TE", zone: "-", type: "Erosion with missing material", dim: "Axial length ≤ 0.315 in. (8.00 mm) and circumferential length ≤ 0.039 in. (0.99 mm)", action: "Accept", limit: "N/A" },
+        { area: "Outer shroud abutment faces at TE", zone: "-", type: "Erosion with missing material", dim: "Axial length > 0.315 in. (8.00 mm) or circumferential length > 0.039 in. (0.99 mm)", action: "Replace engine", limit: "10 FC / 60 FH" },
+        { area: "Inner platform (Area E)", zone: "Area E", type: "90-degree cracks", dim: "Do not touch airfoil fillet radius", action: "Accept", limit: "N/A" },
+        { area: "Inner platform (Area E)", zone: "Area E", type: "90-degree cracks", dim: "Touch airfoil fillet radius", action: "Examine again", limit: "250 FC / 1500 FH", note: "Refer to NOTE 3" },
+        { area: "Inner platform (Area E)", zone: "Area E", type: "90-degree cracks extending > half fillet", dim: "Radial length into airfoil ≤ 0.120 in. (3.05 mm)", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 3" },
+        { area: "Inner platform (Area E)", zone: "Area E", type: "90-degree cracks extending > half fillet", dim: "Radial length into airfoil > 0.120 in. (3.05 mm)", action: "Replace engine", limit: "10 FC / 60 FH" },
+        { area: "Inner platform (Area E)", zone: "Area E", type: "90-degree cracks into fillet then axial", dim: "Radial length ≤ 0.120 in. (3.05 mm)", action: "Replace engine", limit: "10 FC / 60 FH" },
+        { area: "Inner platform (Area E)", zone: "Area E", type: "90-degree cracks into fillet then axial", dim: "Radial length > 0.120 in. (3.05 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Inner platform (Area E)", zone: "Area E", type: "Non-90-degree cracks", dim: "Do not touch airfoil fillet radius", action: "Accept", limit: "N/A" },
+        { area: "Inner platform (Area E)", zone: "Area E", type: "Non-90-degree cracks", dim: "Touch airfoil fillet radius", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 3" },
+        { area: "Inner platform (Area E)", zone: "Area E", type: "Non-90-degree cracks extending > half fillet", dim: "Axial/radial length into airfoil ≤ 0.120 in. (3.05 mm)", action: "Replace engine", limit: "10 FC / 60 FH" },
+        { area: "Inner platform (Area E)", zone: "Area E", type: "Non-90-degree cracks extending > half fillet", dim: "Axial/radial length into airfoil > 0.120 in. (3.05 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Inner platform near TE", zone: "-", type: "Erosion with missing material", dim: "Not through platform", action: "Accept", limit: "N/A" },
+        { area: "Inner platform near TE", zone: "-", type: "Erosion with missing material", dim: "Through platform, area ≤ 0.054 in² (34.84 mm²) per blade", action: "Examine again", limit: "500 FC / 3000 FH", note: "Refer to NOTE 3" },
+        { area: "Inner platform near TE", zone: "-", type: "Erosion with missing material", dim: "Through platform, 0.054 in² < area ≤ 0.070 in² (45.16 mm²) per blade", action: "Examine again", limit: "100 FC / 600 FH", note: "Refer to NOTE 3" },
+        { area: "Inner platform near TE", zone: "-", type: "Erosion with missing material", dim: "Through platform, area > 0.070 in² (45.16 mm²) per blade", action: "Replace engine", limit: "20 FC / 120 FH" },
+        { area: "Inner platform near TE", zone: "-", type: "Axial length through platform", dim: "≤ 0.240 in. (6.10 mm)", action: "Accept", limit: "N/A" },
+        { area: "Inner platform near TE", zone: "-", type: "Axial length through platform", dim: "0.240 in. < length ≤ 0.280 in. (7.11 mm)", action: "Examine again", limit: "20 FC / 120 FH", note: "Refer to NOTE 7" },
+        { area: "Inner platform near TE", zone: "-", type: "Axial length through platform", dim: "Length > 0.280 in. (7.11 mm)", action: "Replace engine", limit: "10 FC / 60 FH" }
+    ],
+
+    // ========== IPT (中压涡轮) ==========
+    ipt: [
+        { area: "Airfoil LE (Area A)", zone: "Views A-A, B-B, C-C", type: "Cracks", dim: "Radial or axial", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil LE (Area A)", zone: "Views A-A, B-B, C-C", type: "Dents (smooth)", dim: "Diameter ≤ 0.120 in. (3.0480 mm)", action: "Accept", limit: "N/A" },
+        { area: "Airfoil LE (Area A)", zone: "Views A-A, B-B, C-C", type: "Dents (smooth)", dim: "0.120 in. < diameter ≤ 0.200 in. (5.0800 mm)", action: "Replace engine", limit: "10 FC / 60 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil LE (Area A)", zone: "Views A-A, B-B, C-C", type: "Dents (smooth)", dim: "Diameter > 0.200 in. (5.0800 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil LE (Area A)", zone: "Views A-A, B-B, C-C", type: "Dents (multiple)", dim: "All dents ≤ 0.060 in. (1.5240 mm) diameter", action: "Accept", limit: "N/A" },
+        { area: "Airfoil LE (Area A)", zone: "Views A-A, B-B, C-C", type: "Dents (multiple)", dim: "Any dent > 0.060 in. (1.5240 mm) diameter", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil LE (Area A)", zone: "Views A-A, B-B, C-C", type: "Dents (distance)", dim: "Distance between dents > 0.100 in. (2.5400 mm)", action: "Accept", limit: "N/A" },
+        { area: "Airfoil LE (Area A)", zone: "Views A-A, B-B, C-C", type: "Dents (distance)", dim: "Distance between dents ≤ 0.100 in. (2.5400 mm)", action: "Replace engine", limit: "6 FC / 36 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil LE (Area A)", zone: "Views A-A, B-B, C-C", type: "Dents (sharp)", dim: "With sharp or sudden changes", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil LE (Area A)", zone: "Views A-A, B-B, C-C", type: "Nicks", dim: "One or more", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil LE (Area A)", zone: "Views A-A, B-B, C-C", type: "Powder, dust, deposits", dim: "On ≤ 20% of LE surface", action: "Accept", limit: "N/A" },
+        { area: "Airfoil LE (Area A)", zone: "Views A-A, B-B, C-C", type: "Powder, dust, deposits", dim: "On > 20% of LE surface", action: "Replace engine", limit: "20 FC / 120 FH" },
+        { area: "Airfoil TE (Area B)", zone: "Views A-A, B-B, C-C", type: "Cracks", dim: "Length ≤ 0.060 in. (1.5240 mm), one end on TE", action: "Examine again", limit: "100 FC / 600 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil TE (Area B)", zone: "Views A-A, B-B, C-C", type: "Cracks", dim: "Length > 0.060 in. (1.5240 mm), one end on TE", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil TE (Area B)", zone: "Views A-A, B-B, C-C", type: "Dents (smooth)", dim: "Diameter ≤ 0.240 in. (6.0960 mm)", action: "Accept", limit: "N/A" },
+        { area: "Airfoil TE (Area B)", zone: "Views A-A, B-B, C-C", type: "Dents (smooth)", dim: "Diameter > 0.240 in. (6.0960 mm)", action: "Replace engine", limit: "6 FC / 36 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil TE (Area B)", zone: "Views A-A, B-B, C-C", type: "Dents (distance)", dim: "Distance > 0.160 in. (4.0640 mm) apart", action: "Accept", limit: "N/A" },
+        { area: "Airfoil TE (Area B)", zone: "Views A-A, B-B, C-C", type: "Dents (distance)", dim: "Distance ≤ 0.160 in. (4.0640 mm) apart", action: "Replace engine", limit: "6 FC / 36 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil TE (Area B)", zone: "Views A-A, B-B, C-C", type: "Dents (sharp)", dim: "With sharp or sudden changes", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil TE (Area B)", zone: "Views A-A, B-B, C-C", type: "Nicks", dim: "Depth ≤ 0.120 in. (3.0480 mm)", action: "Replace engine", limit: "6 FC / 36 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil TE (Area B)", zone: "Views A-A, B-B, C-C", type: "Nicks", dim: "Depth > 0.120 in. (3.0480 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil Concave/Convex (Area C)", zone: "Views A-A, B-B, C-C", type: "Radial cracks", dim: "Length ≤ 0.200 in. (5.0800 mm)", action: "Examine again", limit: "100 FC / 600 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil Concave/Convex (Area C)", zone: "Views A-A, B-B, C-C", type: "Radial cracks", dim: "Length > 0.200 in. (5.0800 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil Concave/Convex (Area C)", zone: "Views A-A, B-B, C-C", type: "Radial cracks touching fillet", dim: "Any", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil Concave/Convex (Area C)", zone: "Views A-A, B-B, C-C", type: "Axial cracks", dim: "One or more", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil Concave/Convex (Area C)", zone: "Views A-A, B-B, C-C", type: "Dents (smooth)", dim: "Diameter ≤ 0.100 in. (2.5400 mm)", action: "Accept", limit: "N/A" },
+        { area: "Airfoil Concave/Convex (Area C)", zone: "Views A-A, B-B, C-C", type: "Dents (smooth)", dim: "0.100 in. < diameter ≤ 0.160 in. (4.0640 mm)", action: "Replace engine", limit: "10 FC / 60 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil Concave/Convex (Area C)", zone: "Views A-A, B-B, C-C", type: "Dents (smooth)", dim: "Diameter > 0.160 in. (4.0640 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil Concave/Convex (Area C)", zone: "Views A-A, B-B, C-C", type: "Dents (rough)", dim: "With rough surfaces or edges", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil Concave/Convex (Area C)", zone: "Views A-A, B-B, C-C", type: "Nicks & scratches", dim: "Width ≤ 0.020 in. (0.5080 mm) and length ≤ 0.060 in. (1.5240 mm)", action: "Accept", limit: "N/A" },
+        { area: "Airfoil Concave/Convex (Area C)", zone: "Views A-A, B-B, C-C", type: "Nicks & scratches", dim: "0.020 in. < width ≤ 0.040 in. (1.0160 mm) or 0.060 in. < length ≤ 0.200 in. (5.0800 mm)", action: "Replace engine", limit: "10 FC / 60 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil Concave/Convex (Area C)", zone: "Views A-A, B-B, C-C", type: "Nicks & scratches", dim: "Width > 0.040 in. (1.0160 mm) or length > 0.200 in. (5.0800 mm)", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil Concave/Convex (Area C)", zone: "Views A-A, B-B, C-C", type: "Powder, dust, deposits", dim: "On ≤ 20% of surface", action: "Accept", limit: "N/A" },
+        { area: "Airfoil Concave/Convex (Area C)", zone: "Views A-A, B-B, C-C", type: "Powder, dust, deposits", dim: "On > 20% of surface", action: "Replace engine", limit: "20 FC / 120 FH" },
+        { area: "Inner Platform", zone: "-", type: "Cracks", dim: "All cracks", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Inner Platform", zone: "Area D", type: "Scratches or scores", dim: "Accept", action: "Accept", limit: "N/A" },
+        { area: "Outer Shroud LE", zone: "-", type: "Missing material (excl. fillet)", dim: "Missing material does not include fillet radius", action: "Accept", limit: "N/A" },
+        { area: "Outer Shroud LE", zone: "-", type: "Missing material (incl. fillet)", dim: "Missing material includes fillet radius", action: "Examine again", limit: "1000 FC / 6000 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil LE (Area A)", zone: "-", type: "Alumina pin marks", dim: "Within 10mm radially inward from shroud LE, <20mm wide, min 2mm apart", action: "Accept", limit: "N/A" },
+        { area: "Airfoil LE (Area A)", zone: "-", type: "Alumina pin marks", dim: "In >20mm wide area", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil LE (Area A)", zone: "-", type: "Alumina pin marks", dim: "Min distance < 2mm between marks", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil LE (Area A)", zone: "-", type: "Die lines (smooth)", dim: "≤ 0.25 mm depth/height", action: "Accept", limit: "N/A" },
+        { area: "Airfoil LE (Area A)", zone: "-", type: "Die lines (sharp or >0.25mm)", dim: "Any", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil TE (Area B)", zone: "-", type: "Die lines (smooth)", dim: "≤ 0.25 mm depth/height", action: "Accept", limit: "N/A" },
+        { area: "Airfoil TE (Area B)", zone: "-", type: "Die lines (sharp or >0.25mm)", dim: "Any", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Concave/Convex (Area C)", zone: "-", type: "Alumina pin marks", dim: "Within 10mm radially inward, <20mm wide, min 2mm apart", action: "Accept", limit: "N/A" },
+        { area: "Concave/Convex (Area C)", zone: "-", type: "Alumina pin marks", dim: "In >20mm wide area", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Concave/Convex (Area C)", zone: "-", type: "Alumina pin marks", dim: "Min distance < 2mm", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Concave/Convex (Area C)", zone: "-", type: "Undulations (smooth)", dim: "Around pin marks, ≤ 0.13 mm height/depth", action: "Accept", limit: "N/A" },
+        { area: "Concave/Convex (Area C)", zone: "-", type: "Undulations (sharp or >0.13mm)", dim: "Any", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Concave/Convex (Area C)", zone: "-", type: "Die lines (convex smooth)", dim: "No height/depth", action: "Accept", limit: "N/A" },
+        { area: "Concave/Convex (Area C)", zone: "-", type: "Die lines (convex sharp)", dim: "Any", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Concave/Convex (Area C)", zone: "-", type: "Die lines (concave smooth)", dim: "≤ 0.25 mm depth/height", action: "Accept", limit: "N/A" },
+        { area: "Concave/Convex (Area C)", zone: "-", type: "Die lines (concave sharp or >0.25mm)", dim: "Any", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Concave/Convex (Area C)", zone: "-", type: "Isolated pitting", dim: "Depth ≤ 0.13 mm and diameter ≤ 0.50 mm", action: "Accept", limit: "N/A" },
+        { area: "Concave/Convex (Area C)", zone: "-", type: "Isolated pitting", dim: "Depth > 0.13 mm or diameter > 0.50 mm", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Inner Platform", zone: "-", type: "Die lines (smooth)", dim: "Height ≤ 0.25 mm", action: "Accept", limit: "N/A" },
+        { area: "Inner Platform", zone: "-", type: "Die lines (sharp or >0.25mm)", dim: "Any", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Root/Tip Fillet Radius", zone: "-", type: "Die lines (smooth)", dim: "Height ≤ 0.25 mm", action: "Accept", limit: "N/A" },
+        { area: "Root/Tip Fillet Radius", zone: "-", type: "Die lines (sharp or >0.25mm)", dim: "Any", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Zone A and B", zone: "-", type: "Isolated defects", dim: "Diameter ≤ 0.40 mm, min 4.00 mm apart", action: "Accept", limit: "N/A" },
+        { area: "Zone A and B", zone: "-", type: "Isolated defects", dim: "Diameter > 0.40 mm or distance < 4.00 mm", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Zone A and B", zone: "-", type: "Surface porosity", dim: "Diameter ≤ 0.40 mm", action: "Accept", limit: "N/A" },
+        { area: "Zone A and B", zone: "-", type: "Surface porosity", dim: "Diameter > 0.40 mm", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Zone C", zone: "-", type: "Isolated defects", dim: "Diameter ≤ 1.30 mm, min 13.00 mm apart", action: "Accept", limit: "N/A" },
+        { area: "Zone C", zone: "-", type: "Isolated defects", dim: "Diameter > 1.30 mm or distance < 13.00 mm", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Zone C", zone: "-", type: "Clusters", dim: "≤3 defects/cluster, each ≤0.75mm, min 2.5mm apart, clusters min 13mm apart", action: "Accept", limit: "N/A" },
+        { area: "Zone C", zone: "-", type: "Clusters", dim: ">3 defects/cluster", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Zone C", zone: "-", type: "Clusters", dim: "Any defect >0.75mm or distance <2.5mm", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Zone C", zone: "-", type: "Clusters", dim: "Distance between clusters <13mm", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Zone C", zone: "-", type: "Surface porosity", dim: "Diameter ≤ 4.50 mm", action: "Accept", limit: "N/A" },
+        { area: "Zone C", zone: "-", type: "Surface porosity", dim: "Diameter > 4.50 mm", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Zone D and E", zone: "-", type: "Isolated defects", dim: "Diameter ≤ 0.75 mm, min 7.50 mm apart", action: "Accept", limit: "N/A" },
+        { area: "Zone D and E", zone: "-", type: "Isolated defects", dim: "Diameter > 0.75 mm or distance < 7.50 mm", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Zone D and E", zone: "-", type: "Surface porosity", dim: "Diameter ≤ 1.30 mm", action: "Accept", limit: "N/A" },
+        { area: "Zone D and E", zone: "-", type: "Surface porosity", dim: "Diameter > 1.30 mm", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "IP NGV - Borescope Plug Hole", zone: "-", type: "Cracks", dim: "Length ≤ 0.236 in. (5.9944 mm)", action: "Accept", limit: "N/A" },
+        { area: "IP NGV - Borescope Plug Hole", zone: "-", type: "Cracks", dim: "0.236 in. < length ≤ 0.472 in. (11.9888 mm)", action: "Examine again", limit: "500 FH" },
+        { area: "IP NGV - Borescope Plug Hole", zone: "-", type: "Cracks", dim: "Length > 0.472 in. (11.9888 mm)", action: "Replace engine", limit: "50 FH" },
+        { area: "IP NGV - Airfoil TE", zone: "-", type: "Cracks from TE", dim: "Length ≤ 0.984 in. (24.9936 mm)", action: "Accept", limit: "N/A" },
+        { area: "IP NGV - Airfoil TE", zone: "-", type: "Cracks from TE", dim: "0.984 in. < length ≤ 1.378 in. (35.0011 mm)", action: "Examine again", limit: "50 FC / 120 FH", note: "Refer to NOTE 1" },
+        { area: "IP NGV - Airfoil TE", zone: "-", type: "Cracks from TE", dim: "Length > 1.378 in. (35.0011 mm)", action: "Replace engine", limit: "8 FC / 50 FH", note: "Refer to NOTE 1" },
+        { area: "IP NGV - Airfoil TE", zone: "-", type: "Multiple cracks", dim: "Each ≤ 0.591 in. (15.0114 mm), distance > 0.787 in. (19.9898 mm) apart", action: "Accept", limit: "N/A", note: "Refer to NOTE 2" },
+        { area: "IP NGV - Airfoil TE", zone: "-", type: "Multiple cracks", dim: "Each ≤ 0.787 in. (19.9898 mm), distance > 0.787 in. apart", action: "Examine again", limit: "50 FC / 120 FH", note: "Refer to NOTE 1" },
+        { area: "IP NGV - Airfoil TE", zone: "-", type: "Multiple cracks", dim: "Any crack > 0.787 in. or distance ≤ 0.787 in.", action: "Replace engine", limit: "0 FC / 0 FH" }
+    ],
+
+    // ========== LPT (低压涡轮) ==========
+    lpt: [
+        { area: "General airfoil", zone: "-", type: "Cracks", dim: "Any", action: "Remove engine", limit: "0 FC / 0 FH" },
+        { area: "General airfoil", zone: "-", type: "All types", dim: "More than 0.59 in. (15.0 mm) from outer shroud or inner platform", action: "Remove engine", limit: "0 FC / 0 FH" },
+        { area: "General airfoil", zone: "-", type: "Rough surfaces or edges", dim: "Any", action: "Remove engine", limit: "0 FC / 0 FH" },
+        { area: "General airfoil", zone: "-", type: "Nicks or scratches", dim: "Not more than 0.06 in. (1.5 mm) length and not more than 0.02 in. (0.5 mm) width", action: "Accept", limit: "N/A" },
+        { area: "General airfoil", zone: "-", type: "Nicks or scratches", dim: "0.06–0.12 in. (1.5–3.0 mm) length or 0.02–0.04 in. (0.5–1.0 mm) width", action: "Remove engine", limit: "10 FC / 60 FH", note: "Refer to NOTE 1" },
+        { area: "General airfoil", zone: "-", type: "Nicks or scratches", dim: ">0.12 in. (3.0 mm) length or >0.04 in. (1.0 mm) width", action: "Remove engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil concave/convex (Area C)", zone: "Area C", type: "Dents", dim: "Not more than 0.20 in. (5.1 mm) diameter", action: "Accept", limit: "N/A" },
+        { area: "Airfoil concave/convex (Area C)", zone: "Area C", type: "Dents", dim: "0.20–0.39 in. (5.1–9.9 mm) diameter", action: "Remove engine", limit: "10 FC / 60 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil concave/convex (Area C)", zone: "Area C", type: "Dents", dim: ">0.39 in. (9.9 mm) diameter", action: "Remove engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil concave/convex (Area C)", zone: "Area C", type: "Dents depth", dim: "Not more than 0.02 in. (0.5 mm) depth", action: "Accept", limit: "N/A" },
+        { area: "Airfoil concave/convex (Area C)", zone: "Area C", type: "Dents depth", dim: "0.02–0.04 in. (0.5–1.0 mm) depth", action: "Remove engine", limit: "10 FC / 60 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil concave/convex (Area C)", zone: "Area C", type: "Dents depth", dim: ">0.04 in. (1.0 mm) depth", action: "Remove engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil leading edge (Area A)", zone: "Area A", type: "Dents", dim: "Two or more dents", action: "Remove engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil leading edge (Area A)", zone: "Area A", type: "Dents", dim: "With rough surfaces or sharp edges", action: "Remove engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil leading edge (Area A)", zone: "Area A", type: "Dents", dim: "Not more than 0.20 in. (5.1 mm) diameter", action: "Accept", limit: "N/A" },
+        { area: "Airfoil leading edge (Area A)", zone: "Area A", type: "Dents", dim: "0.20–0.39 in. (5.1–9.9 mm) diameter", action: "Remove engine", limit: "10 FC / 60 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil leading edge (Area A)", zone: "Area A", type: "Dents", dim: ">0.39 in. (9.9 mm) diameter", action: "Remove engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil leading edge (Area A)", zone: "Area A", type: "Dents depth", dim: "Not more than 0.02 in. (0.5 mm) depth", action: "Accept", limit: "N/A" },
+        { area: "Airfoil leading edge (Area A)", zone: "Area A", type: "Dents depth", dim: "0.02–0.04 in. (0.5–1.0 mm) depth", action: "Remove engine", limit: "10 FC / 60 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil leading edge (Area A)", zone: "Area A", type: "Dents depth", dim: ">0.04 in. (1.0 mm) depth", action: "Remove engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil trailing edge (Area B)", zone: "Area B", type: "Dents", dim: "Three or more dents", action: "Remove engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil trailing edge (Area B)", zone: "Area B", type: "Dents", dim: "With rough surfaces or sharp edges", action: "Remove engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil trailing edge (Area B)", zone: "Area B", type: "Dents", dim: "Not more than 0.39 in. (9.9 mm) diameter", action: "Accept", limit: "N/A" },
+        { area: "Airfoil trailing edge (Area B)", zone: "Area B", type: "Dents", dim: "0.39–0.59 in. (9.9–15.0 mm) diameter", action: "Remove engine", limit: "10 FC / 60 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil trailing edge (Area B)", zone: "Area B", type: "Dents", dim: ">0.59 in. (15.0 mm) diameter", action: "Remove engine", limit: "0 FC / 0 FH" },
+        { area: "Airfoil trailing edge (Area B)", zone: "Area B", type: "Dents depth", dim: "Not more than 0.02 in. (0.5 mm) depth", action: "Accept", limit: "N/A" },
+        { area: "Airfoil trailing edge (Area B)", zone: "Area B", type: "Dents depth", dim: "0.02–0.04 in. (0.5–1.0 mm) depth", action: "Remove engine", limit: "10 FC / 60 FH", note: "Refer to NOTE 1" },
+        { area: "Airfoil trailing edge (Area B)", zone: "Area B", type: "Dents depth", dim: ">0.04 in. (1.0 mm) depth", action: "Remove engine", limit: "0 FC / 0 FH" },
+        { area: "Inner platform Stage 2", zone: "-", type: "Seal wire caught", dim: "One or more", action: "Remove engine", limit: "0 FC / 0 FH" }
+    ],
+
+    // ========== HPT NGV 凸面 ==========
+    hptngv_convex: [
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Missing thermal barrier coating", dim: "With no signs of erosion, corrosion, or burning", action: "Examine again", limit: "500 FC" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Erosion, corrosion, burned", dim: "That has not caused a hole", action: "Examine again", limit: "250 FC" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Erosion, corrosion, burned", dim: "Hole less than 10.0 mm² on up to 3 vanes, no LE/concave damage", action: "Remove engine", limit: "20 FC", note: "Refer to NOTE 2" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Erosion, corrosion, burned", dim: "Hole less than 10.0 mm² with LE/concave damage", action: "Remove engine", limit: "0 FC", note: "Refer to NOTE 2" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Erosion, corrosion, burned", dim: "Hole more than 10.0 mm²", action: "Remove engine", limit: "0 FC" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Radial cracks", dim: "A single crack less than 10.2 mm", action: "Accept", limit: "N/A" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Radial cracks", dim: "A single crack 10.2–40.0 mm with no lifting/peeling", action: "Examine again", limit: "250 FC" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Radial cracks", dim: "A single crack 40.0–45.0 mm with no lifting/peeling", action: "Examine again", limit: "50 FC" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Radial cracks", dim: "A single crack >45.0 mm", action: "Remove engine", limit: "10 FC" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Radial cracks", dim: "Crack extends into fillet or turns axial >10 mm", action: "Remove engine", limit: "10 FC" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Radial cracks", dim: "Any lifted material or peeling", action: "Remove engine", limit: "0 FC" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Axial cracks", dim: "A single crack less than 10.2 mm", action: "Accept", limit: "N/A" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Axial cracks", dim: "A single crack 10.2–20.0 mm", action: "Examine again", limit: "250 FC" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Axial cracks", dim: "A single crack >20.0 mm", action: "Remove engine", limit: "10 FC" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Axial cracks", dim: "Multiple axial cracks not connected, min distance 10 mm", action: "Examine again", limit: "250 FC or single limit", note: "Refer to NOTE 3" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Axial cracks", dim: "Multiple axial cracks less than 10 mm apart", action: "Remove engine", limit: "10 FC" },
+        { area: "Airfoil Convex Surface (Area D)", zone: "Area D", type: "Axial cracks", dim: "Lifted material, peeling, turning, or impending loss", action: "Remove engine", limit: "0 FC" }
+    ],
+
+    // ========== HPT NGV 全部区域 ==========
+    hptngv_all: [
+        { area: "Concave Surface (Area C)", zone: "Area C", type: "Radial cracks", dim: "≤1 in. (25.40 mm) length, through adjacent cooling holes", action: "Accept", limit: "N/A" },
+        { area: "Concave Surface (Area C)", zone: "Area C", type: "Radial cracks", dim: "1–1.25 in. (25.40–31.75 mm) length, through adjacent cooling holes", action: "Examine again", limit: "500 FC / 3000 FH" },
+        { area: "Concave Surface (Area C)", zone: "Area C", type: "Radial cracks", dim: "1.25–1.5 in. (31.75–38.10 mm) length, through adjacent cooling holes", action: "Examine again", limit: "100 FC / 600 FH" },
+        { area: "Concave Surface (Area C)", zone: "Area C", type: "Radial cracks", dim: ">1.5 in. (38.10 mm) length, not through cooling holes", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Concave Surface (Area C)", zone: "Area C", type: "Axial cracks", dim: "≤0.60 in. (15.24 mm) length", action: "Accept", limit: "N/A" },
+        { area: "Concave Surface (Area C)", zone: "Area C", type: "Axial cracks", dim: "0.60–1 in. (15.24–25.40 mm) length", action: "Examine again", limit: "100 FC / 600 FH" },
+        { area: "Concave Surface (Area C)", zone: "Area C", type: "Axial cracks", dim: "1–1.25 in. (25.40–31.75 mm) length, no holes", action: "Examine again", limit: "20 FC / 120 FH" },
+        { area: "Concave Surface (Area C)", zone: "Area C", type: "Axial cracks", dim: ">1.25 in. (31.75 mm) length", action: "Replace engine", limit: "10 FC / 60 FH" },
+        { area: "Concave Surface (Area C)", zone: "Area C", type: "Holes", dim: "Any", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Leading Edge (Area A)", zone: "Area A", type: "Axial cracks", dim: "≤0.40 in. (10.16 mm) length, no holes", action: "Accept", limit: "N/A" },
+        { area: "Leading Edge (Area A)", zone: "Area A", type: "Axial cracks", dim: "0.40–0.80 in. (10.16–20.32 mm) length, no holes", action: "Examine again", limit: "100 FC / 600 FH" },
+        { area: "Leading Edge (Area A)", zone: "Area A", type: "Axial cracks", dim: ">0.80 in. (20.32 mm) length", action: "Replace engine", limit: "20 FC / 120 FH" },
+        { area: "Trailing Edge (Area B)", zone: "Area B", type: "Missing material", dim: "≤0.20 in. (5.08 mm) axial length from TE", action: "Accept", limit: "N/A" },
+        { area: "Trailing Edge (Area B)", zone: "Area B", type: "Missing material", dim: "0.20–0.40 in. (5.08–10.16 mm) axial length", action: "Examine again", limit: "250 FC / 1500 FH" },
+        { area: "Trailing Edge (Area B)", zone: "Area B", type: "Missing material", dim: "0.40–0.60 in. (10.16–15.24 mm) axial length", action: "Examine again", limit: "100 FC / 600 FH" },
+        { area: "Trailing Edge (Area B)", zone: "Area B", type: "Missing material", dim: "0.60–0.80 in. (15.24–20.32 mm) axial length", action: "Examine again", limit: "10 FC / 60 FH" },
+        { area: "Trailing Edge (Area B)", zone: "Area B", type: "Missing material", dim: ">0.80 in. (20.32 mm) axial length", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Convex Surface (Area D)", zone: "Area D", type: "Cracks", dim: "≤0.40 in. (10.16 mm) length", action: "Accept", limit: "N/A" },
+        { area: "Convex Surface (Area D)", zone: "Area D", type: "Cracks", dim: "0.40–0.60 in. (10.16–15.24 mm) length", action: "Examine again", limit: "500 FC / 3000 FH" },
+        { area: "Convex Surface (Area D)", zone: "Area D", type: "Cracks", dim: "0.60–0.80 in. (15.24–20.32 mm) length", action: "Examine again", limit: "200 FC / 1200 FH" },
+        { area: "Convex Surface (Area D)", zone: "Area D", type: "Cracks", dim: "0.80–1.20 in. (20.32–30.48 mm) length", action: "Examine again", limit: "100 FC / 600 FH" },
+        { area: "Convex Surface (Area D)", zone: "Area D", type: "Cracks", dim: "1.20–1.60 in. (30.48–40.64 mm) length", action: "Examine again", limit: "50 FC / 300 FH" },
+        { area: "Convex Surface (Area D)", zone: "Area D", type: "Cracks", dim: ">1.60 in. (40.64 mm) length", action: "Replace engine", limit: "0 FC / 0 FH" },
+        { area: "Convex Surface (Area D)", zone: "Area D", type: "Missing TBC", dim: "≤0.16 in² (103 mm²), no holes", action: "Accept", limit: "N/A" },
+        { area: "Convex Surface (Area D)", zone: "Area D", type: "Missing TBC", dim: "0.16–0.30 in² (103–194 mm²), no holes", action: "Examine again", limit: "500 FC / 3000 FH" },
+        { area: "Convex Surface (Area D)", zone: "Area D", type: "Missing TBC", dim: ">0.30 in² (194 mm²), no holes", action: "Examine again", limit: "100 FC / 600 FH" },
+        { area: "Convex Surface (Area D)", zone: "Area D", type: "Missing TBC", dim: ">0.30 in² (194 mm²) with holes", action: "Replace engine", limit: "0 FC / 0 FH" }
+    ],
+
+    // ========== 燃烧室 ==========
+    combustor: [
+        { area: "Combustion tiles, front inner/outer liner", zone: "zone A", type: "Axial cracks", dim: "≤6 mm", action: "Accept", limit: "N/A" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "zone A", type: "Axial cracks", dim: "6–12 mm", action: "Examine again", limit: "100 FC / 600 FH", note: "Refer to NOTE 1" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "zone A", type: "Axial cracks", dim: ">12 mm", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 1" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "zone B", type: "Axial cracks", dim: "≤10 mm axial length", action: "Accept", limit: "N/A" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "zone B", type: "Axial cracks", dim: "One crack >10 mm", action: "Examine again", limit: "250 FC / 1500 FH", note: "Refer to NOTE 1" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "zone B", type: "Axial cracks", dim: "Two or more >10 mm, >7.5 mm apart", action: "Examine again", limit: "100 FC / 600 FH", note: "Refer to NOTE 1" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "zone B", type: "Axial cracks", dim: "Two or more >10 mm, ≤7.5 mm apart", action: "Replace engine", limit: "20 FC / 120 FH", note: "Refer to NOTE 1" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "zone C", type: "Axial cracks", dim: "One or more", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 1" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "-", type: "Burns/erosion no holes", dim: "Any", action: "Accept", limit: "N/A" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "-", type: "Holes/missing", dim: "Hole ≤8 mm dia, no cooling/stud/liner visible", action: "Accept", limit: "N/A" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "-", type: "Holes/missing", dim: "Hole 8–12 mm dia, no cooling/stud/liner visible", action: "Examine again", limit: "500 FC / 3000 FH", note: "Refer to NOTE 1" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "-", type: "Holes/missing", dim: "Hole >12 mm dia", action: "Examine again", limit: "100 FC / 600 FH", note: "Refer to NOTE 1" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "-", type: "Holes/missing", dim: "Tile with igniter hole, hole does not touch igniter hole", action: "Accept", limit: "N/A" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "-", type: "Holes/missing", dim: "Tile with igniter hole, hole touches igniter hole", action: "Replace engine", limit: "20 FC / 120 FH", note: "Refer to NOTE 1" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "-", type: "Holes/missing", dim: "Visible cooling supply hole", action: "Examine again", limit: "100 FC / 600 FH", note: "Refer to NOTE 1 and NOTE 2" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "-", type: "Holes/missing", dim: "Visible tile attachment stud", action: "Replace engine", limit: "20 FC / 120 FH", note: "Refer to NOTE 1" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "-", type: "Holes/missing", dim: "Visible liner damage", action: "Replace engine", limit: "10 FC / 60 FH", note: "Refer to NOTE 1" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "-", type: "Tile edge distorted", dim: "No cracks", action: "Examine again", limit: "20 FC / 120 FH", note: "Refer to NOTE 1" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "-", type: "Tile edge distorted", dim: "Cracks in damaged area", action: "Replace engine", limit: "6 FC / 36 FH", note: "Refer to NOTE 1" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "-", type: "Burns/erosion/missing", dim: "Not all dilution chute missing", action: "Accept", limit: "N/A" },
+        { area: "Combustion tiles, front inner/outer liner", zone: "-", type: "Burns/erosion/missing", dim: "All dilution chute missing", action: "Examine again", limit: "100 FC / 600 FH", note: "Refer to NOTE 1 and NOTE 2" },
+        { area: "Heatshields", zone: "zone F", type: "Cracks", dim: "In zone F", action: "Accept", limit: "N/A" },
+        { area: "Heatshields", zone: "zone F", type: "Cracks", dim: "One crack from edge, not touching bore", action: "Accept", limit: "N/A" },
+        { area: "Heatshields", zone: "zone F", type: "Cracks", dim: "One crack from edge touching bore", action: "Examine again", limit: "250 FC / 1500 FH", note: "Refer to NOTE 1" },
+        { area: "Heatshields", zone: "zone F", type: "Cracks", dim: "Two or more from same edge, one ≤10 mm from bore", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 1" },
+        { area: "Heatshields", zone: "zone F", type: "Cracks", dim: "Two or more from same edge, not more than 10 mm from bore", action: "Replace engine", limit: "20 FC" },
+        { area: "Heatshields", zone: "-", type: "Not aligned", dim: "Indication of impending material release", action: "Replace engine", limit: "0 FC" },
+        { area: "Heatshields", zone: "-", type: "Burns/erosion/missing", dim: "Two heatshields at igniter with loss >110 mm²", action: "Replace engine", limit: "6 FC" },
+        { area: "Heatshields", zone: "-", type: "Burns/erosion/missing", dim: "Visible stud attachment hole", action: "Replace engine", limit: "6 FC" },
+        { area: "Heatshields", zone: "-", type: "Burns/erosion/missing", dim: "Damage to meter panel below heatshield", action: "Replace engine", limit: "6 FC" },
+        { area: "Heatshields", zone: "zone F", type: "Burns/erosion/missing", dim: "In zone F only", action: "Accept", limit: "N/A" },
+        { area: "Heatshields", zone: "zone G", type: "Burns/erosion/missing", dim: "Negligible depth", action: "Accept", limit: "N/A" },
+        { area: "Heatshields", zone: "zone G", type: "Burns/erosion/missing", dim: "Total loss <270 mm² per heatshield", action: "Examine again", limit: "250 FC / 1500 FH", note: "Refer to NOTE 1 and NOTE 2" },
+        { area: "Heatshields", zone: "zone G", type: "Burns/erosion/missing", dim: "Loss 270–550 mm², ≤9 heatshields", action: "Examine again", limit: "120 FC / 720 FH", note: "Refer to NOTE 1 and NOTE 2" },
+        { area: "Heatshields", zone: "zone G", type: "Burns/erosion/missing", dim: "Loss 270–550 mm², >9 heatshields", action: "Replace engine", limit: "20 FC" },
+        { area: "Heatshields", zone: "zone G", type: "Burns/erosion/missing", dim: "One heatshield loss >550 mm²", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 1 and NOTE 2" },
+        { area: "Heatshields", zone: "zone G", type: "Burns/erosion/missing", dim: "More than one heatshield loss >550 mm²", action: "Replace engine", limit: "20 FC" },
+        { area: "Heatshields", zone: "zone H", type: "Burns/erosion/missing", dim: "Negligible depth", action: "Accept", limit: "N/A" },
+        { area: "Heatshields", zone: "zone H", type: "Burns/erosion/missing", dim: "Loss <110 mm² per heatshield", action: "Examine again", limit: "120 FC / 720 FH", note: "Refer to NOTE 1 and NOTE 2" },
+        { area: "Heatshields", zone: "zone H", type: "Burns/erosion/missing", dim: "Loss 110–250 mm² per heatshield", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 1 and NOTE 2" },
+        { area: "Heatshields", zone: "zone H", type: "Burns/erosion/missing", dim: "Loss >250 mm² per heatshield", action: "Replace engine", limit: "20 FC" },
+        { area: "Burner seal flares", zone: "zone D", type: "Cracks/burns/erosion/missing", dim: "In zone D", action: "Accept", limit: "N/A" },
+        { area: "Burner seal flares", zone: "zone E", type: "Damage", dim: "Damage in zone E includes cooling holes", action: "Examine again", limit: "500 FC / 3000 FH", note: "Refer to NOTE 1 and NOTE 4" },
+        { area: "Burner seal flares", zone: "zone E", type: "Damage", dim: "Damage upstream of cooling holes around zone E", action: "Replace engine", limit: "30 FC" },
+        { area: "Fuel spray nozzles", zone: "-", type: "Cracks", dim: "Dome swirler radial cracks", action: "Accept", limit: "N/A" },
+        { area: "Fuel spray nozzles", zone: "-", type: "Cracks", dim: "One or more cracks in dome swirler, total ≤8 mm, turned circumferential", action: "Examine again", limit: "250 FC / 1500 FH", note: "Refer to NOTE 1 and NOTE 4" },
+        { area: "Fuel spray nozzles", zone: "-", type: "Cracks", dim: "Total >8 mm, turned circumferential", action: "Replace nozzle", limit: "20 FC", note: "Refer to NOTE 4" },
+        { area: "Fuel spray nozzles", zone: "-", type: "Cracks", dim: "Cracks other than in dome swirler", action: "Replace nozzle", limit: "20 FC", note: "Refer to NOTE 4" },
+        { area: "Fuel spray nozzles", zone: "-", type: "Missing materials", dim: "Swirl vanes missing", action: "Replace nozzle", limit: "0 FC", note: "Refer to NOTE 4" },
+        { area: "Fuel spray nozzles", zone: "-", type: "Incorrect position", dim: "Not centered or disengaged", action: "Replace nozzle", limit: "0 FC", note: "Refer to NOTE 4" },
+        { area: "Fuel spray nozzles", zone: "-", type: "Burns/erosion/missing", dim: "Dome swirler outer diameter", action: "Accept", limit: "N/A" },
+        { area: "Fuel spray nozzles", zone: "-", type: "Burns/erosion/missing", dim: "Dome swirler front face", action: "Examine again", limit: "500 FC / 3000 FH", note: "Refer to NOTE 1 and NOTE 4" },
+        { area: "Fuel spray nozzles", zone: "-", type: "Burns/erosion/missing", dim: "Dome swirler inner diameter", action: "Replace nozzle", limit: "6 FC", note: "Refer to NOTE 4" },
+        { area: "Fuel spray nozzles", zone: "-", type: "Burns/erosion/missing", dim: "Other than dome/swirler vanes with missing material", action: "Replace nozzle", limit: "6 FC", note: "Refer to NOTE 4" },
+        { area: "Fuel spray nozzles", zone: "-", type: "Debris/carboned", dim: "Excessive debris or carbon", action: "Replace nozzle", limit: "6 FC", note: "Refer to NOTE 1 and NOTE 4" },
+        { area: "Rear inner combustion liner", zone: "-", type: "Cracks", dim: "≤8 mm from NGV end", action: "Accept", limit: "N/A" },
+        { area: "Rear inner combustion liner", zone: "-", type: "Cracks", dim: ">8 mm, does not touch front edge", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 1" },
+        { area: "Rear inner combustion liner", zone: "-", type: "Cracks", dim: "Touches front edge", action: "Replace engine", limit: "20 FC / 120 FH", note: "Refer to NOTE 1" },
+        { area: "Rear inner combustion liner", zone: "-", type: "Burns/erosion/missing", dim: "No holes", action: "Accept", limit: "N/A" },
+        { area: "Rear inner combustion liner", zone: "-", type: "Burns/erosion/missing", dim: "Holes ≤6 mm dia", action: "Examine again", limit: "20 FC / 120 FH", note: "Refer to NOTE 1 and NOTE 2" },
+        { area: "Rear inner combustion liner", zone: "-", type: "Burns/erosion/missing", dim: "Holes >6 mm dia", action: "Replace engine", limit: "6 FC / 36 FH", note: "Refer to NOTE 1" },
+        { area: "Rear outer combustion liner", zone: "-", type: "Cracks", dim: "≤10 mm", action: "Accept", limit: "N/A" },
+        { area: "Rear outer combustion liner", zone: "-", type: "Cracks", dim: ">10 mm", action: "Examine again", limit: "50 FC / 300 FH", note: "Refer to NOTE 1" },
+        { area: "Rear outer combustion liner", zone: "-", type: "Cracks", dim: "Visible at front edge", action: "Replace engine", limit: "20 FC / 120 FH", note: "Refer to NOTE 1" },
+        { area: "Rear outer combustion liner", zone: "-", type: "Burns/erosion/missing", dim: "No holes", action: "Accept", limit: "N/A" },
+        { area: "Rear outer combustion liner", zone: "-", type: "Burns/erosion/missing", dim: "Holes ≤10 mm dia", action: "Examine again", limit: "20 FC / 120 FH", note: "Refer to NOTE 1" },
+        { area: "Rear outer combustion liner", zone: "-", type: "Burns/erosion/missing", dim: "Holes >10 mm dia", action: "Replace engine", limit: "6 FC / 36 FH", note: "Refer to NOTE 1" }
+    ]
+};
+
+// 为所有标准添加解析后的范围
+const data = {};
+for (let comp in rawData) {
+    data[comp] = rawData[comp].map(item => {
+        const parsed = parseDimension(item.dim);
+        return { ...item, ...parsed };
+    });
+}
+
+let currentComponent = '', currentArea = '', currentType = '';
+
+function onComponentChange() {
+    const compSel = document.getElementById('componentSelect');
+    currentComponent = compSel.value;
+    const dynamicDiv = document.getElementById('dynamicSelectors');
+    const resultDiv = document.getElementById('resultPanel');
+    if (!currentComponent) {
+        dynamicDiv.style.display = 'none';
+        resultDiv.style.display = 'none';
+        return;
+    }
+    dynamicDiv.style.display = 'block';
+    resultDiv.style.display = 'none';
+    const areaSel = document.getElementById('areaSelect');
+    const typeSel = document.getElementById('typeSelect');
+    areaSel.innerHTML = '<option value="">-- 请选择 --</option>';
+    typeSel.innerHTML = '<option value="">-- 请先选择区域 --</option>';
+    document.getElementById('measureInput').value = '';
+
+    const compData = data[currentComponent];
+    if (!compData) return;
+    const areas = [...new Set(compData.map(item => item.area))];
+    areas.forEach(area => {
+        const opt = document.createElement('option');
+        opt.value = area;
+        opt.text = area;
+        areaSel.appendChild(opt);
+    });
+}
+
+function onAreaChange() {
+    const areaSel = document.getElementById('areaSelect');
+    currentArea = areaSel.value;
+    const typeSel = document.getElementById('typeSelect');
+    typeSel.innerHTML = '<option value="">-- 请选择 --</option>';
+    document.getElementById('measureInput').value = '';
+    document.getElementById('resultPanel').style.display = 'none';
+    if (!currentArea || !currentComponent) return;
+
+    const compData = data[currentComponent];
+    const types = [...new Set(compData.filter(item => item.area === currentArea).map(item => item.type))];
+    types.forEach(type => {
+        const opt = document.createElement('option');
+        opt.value = type;
+        opt.text = type;
+        typeSel.appendChild(opt);
+    });
+}
+
+function onTypeChange() {
+    const typeSel = document.getElementById('typeSelect');
+    currentType = typeSel.value;
+    document.getElementById('measureInput').value = '';
+    document.getElementById('resultPanel').style.display = 'none';
+}
+
+function judgeDamage() {
+    if (!currentComponent || !currentArea || !currentType) {
+        alert('请完整选择部件、区域和损伤类型');
+        return;
+    }
+    const inputVal = parseFloat(document.getElementById('measureInput').value);
+    if (isNaN(inputVal)) {
+        alert('请输入有效的数值');
+        return;
+    }
+
+    const compData = data[currentComponent];
+    const candidates = compData.filter(item => item.area === currentArea && item.type === currentType);
+
+    let matched = null;
+    for (let std of candidates) {
+        if (std.min === null && std.max === null) {
+            if (std.dim.toLowerCase().includes('permitted') || std.dim.toLowerCase().includes('no damage')) {
+                matched = std;
+                break;
+            }
+            continue;
+        }
+        const min = std.min !== null ? std.min : -Infinity;
+        const max = std.max !== null ? std.max : Infinity;
+        if (inputVal >= min && inputVal <= max) {
+            matched = std;
+            break;
+        }
+    }
+
+    if (!matched) {
+        const numericStds = candidates.filter(s => s.min !== null || s.max !== null);
+        if (numericStds.length === 0) {
+            matched = candidates[0];
+        } else {
+            let minUpper = Infinity;
+            let maxLower = -Infinity;
+            numericStds.forEach(s => {
+                if (s.max !== null && s.max < minUpper) minUpper = s.max;
+                if (s.min !== null && s.min > maxLower) maxLower = s.min;
+            });
+            if (inputVal > minUpper) {
+                const strictest = numericStds.find(s => s.max === minUpper);
+                matched = { ...strictest, action: '超出允许上限，建议更换发动机', limit: '0 FC / 0 FH' };
+            } else if (inputVal < maxLower) {
+                const loosest = numericStds.find(s => s.min === maxLower);
+                matched = { ...loosest, action: '低于允许下限，可能接受，请确认', limit: 'N/A' };
+            } else {
+                alert('输入值不在任何标准范围内，请参考手册确认');
+                return;
+            }
+        }
+    }
+
+    const resultDiv = document.getElementById('resultPanel');
+    resultDiv.style.display = 'block';
+    const resultDisplay = document.getElementById('resultDisplay');
+    let actionClass = 'action-accept';
+    if (matched.action.includes('Replace') || matched.action.includes('Remove') || matched.action.includes('超出')) actionClass = 'action-remove';
+    else if (matched.action.includes('Examine') || matched.action.includes('低于')) actionClass = 'action-examine';
+    else if (matched.action.includes('Accept')) actionClass = 'action-accept';
+
+    let limitDisplay = matched.limit || 'N/A';
+    let limitHtml = (limitDisplay === 'N/A') ? '⏳ 无时间限制' : `✈️ 限制: ${limitDisplay}`;
+
+    let standardText = matched.dim;
+    if (matched.min !== null || matched.max !== null) {
+        let rangeText = '';
+        if (matched.min !== null && matched.max !== null && matched.min !== -Infinity && matched.max !== Infinity) {
+            rangeText = ` (范围: ${matched.min.toFixed(2)} ~ ${matched.max.toFixed(2)} mm)`;
+        } else if (matched.min !== null && matched.min !== -Infinity) {
+            rangeText = ` (≥ ${matched.min.toFixed(2)} mm)`;
+        } else if (matched.max !== null && matched.max !== Infinity) {
+            rangeText = ` (≤ ${matched.max.toFixed(2)} mm)`;
+        }
+        standardText += rangeText;
+    }
+
+    resultDisplay.innerHTML = `
+        <div class="action-tag ${actionClass}">${matched.action}</div>
+        <div class="flight-limit" style="background: ${actionClass==='action-remove'?'#a61b2b':(actionClass==='action-examine'?'#bf7b0e':'#1f7b4d')};">${limitDisplay}</div>
+        <div style="margin:10px 0">${limitHtml}</div>
+        <div style="margin-top:15px; padding-top:10px; border-top:1px dashed #a0b8cf;">
+            <strong>匹配的标准：</strong> ${standardText}<br>
+            ${matched.note ? '<em>注：' + matched.note + '</em>' : ''}
+        </div>
+    `;
+    document.getElementById('standardRef').innerHTML = `📖 依据: ${matched.area} / ${matched.type}`;
+}
+</script>
+</body>
+</html>
